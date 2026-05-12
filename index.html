@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TAI Methodology: How We Measure Anime Reception in Japan</title>
+  <meta name="description" content="Tokyo Anime Intel methodology: kakolog data, Rule F anomaly detection, 3-layer fact-checker, 5-element QA. Published methodology for English-language Japan-side anime data.">
+  <link rel="canonical" href="https://tokyoanimeintel.com/methodology/">
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.6; color: #222; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid #eee; padding-bottom: 0.3rem; margin-top: 2.5rem; }
+    h3 { font-size: 1.1rem; }
+    code, pre { font-family: 'Cascadia Code', Consolas, monospace; background: #f5f5f5; }
+    pre { padding: 0.8rem; border-radius: 4px; overflow-x: auto; }
+    code { padding: 0.1rem 0.3rem; border-radius: 2px; }
+    .bluf { font-weight: 600; color: #1F6FEB; margin: 0.5rem 0 1rem; padding: 0.6rem 1rem; border-left: 3px solid #1F6FEB; background: #f5f9ff; }
+    .meta { color: #666; font-size: 0.9rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border: 1px solid #ddd; padding: 0.5rem; text-align: left; }
+    th { background: #f5f5f5; }
+    a { color: #1F6FEB; }
+    dl dt { font-weight: bold; margin-top: 0.8rem; }
+    dl dd { margin-left: 1.5rem; }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "TAI Methodology: How We Measure Anime Reception in Japan",
+    "datePublished": "2026-05-10",
+    "dateModified": "2026-05-10",
+    "author": {
+      "@type": "Person",
+      "name": "Tokyo Anime Intel",
+      "url": "https://tokyoanimeintel.com/",
+      "sameAs": [
+        "https://x.com/TokyoAnimeIntel",
+        "https://bsky.app/profile/tokyoanimeintel.bsky.social",
+        "https://tokyoanimeintel.substack.com/",
+        "https://tokyo-anime-intel.beehiiv.com/",
+        "https://tokyoanimeintel.gumroad.com/"
+      ]
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Tokyo Anime Intel",
+      "url": "https://tokyoanimeintel.com/"
+    },
+    "mainEntityOfPage": "https://tokyoanimeintel.com/methodology/",
+    "hasPart": [
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is niconico kakolog data legal to use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Article 30-4 of Japan's Copyright Act (2018) permits non-enjoyment-purpose data analysis on copyrighted material within necessary scope. TAI does not retain user IDs (placing aggregate output outside APPI scope), and academic precedent exists via Dwango x NII's research dataset."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is Rule F?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Rule F is TAI's anomaly detection formula: score = abs(ratio_vs_prev - 1.0) x comments, with a 0.2 floor. The product privileges shows that both move episode-to-episode and are watched. Lineage: simplification of Kleinberg (2002) burst detection and Moving Z-Score."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does TAI use AI?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, with task-based scoping. Data extraction is deterministic Python (no AI). Prose drafts come from Claude Opus. Every English claim runs through 5-element QA against the Japanese source before publication. Methodology and accountability remain human-authored."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is TAI different from Anime by the Numbers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Anime by the Numbers covers North American anime industry economics (~1-2 long-form posts/month) with deliberately opaque data sourcing. TAI publishes a weekly per-episode niconico density digest with a public methodology (Rule F + 3-layer fact-checker + 5-element QA). Different content shape, different data origin, different cadence."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is niconico density data?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Per-second comment density on niconico (Japan's primary live-comment video platform) for anime episodes on their original Japanese airdate. Density correlates with reception in a way Western score aggregation (MAL, AniList) does not, because it captures the moment of reception rather than days-later voting behavior."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does TAI prevent AI hallucination?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A 3-layer fact-checker. Layer 1 verifies numerical claims against source data. Layer 2 verifies analog claims (topic shifts, contextual movements) against derived structures. Layer 3 rewrites unverifiable claims in generic terms before publication. Every issue passes through all three layers."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does TAI verify English translations?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "5-element QA format: every English piece ships with English / Japanese mirror / nuance notes / risk flags / operator decision. The Japanese mirror exists because the operator is JP-native and cannot reliably QA English nuance directly. Reader-tier subscribers see at least one section per week in 5-element format and can flag drift."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "DefinedTermSet",
+        "name": "TAI Glossary",
+        "hasDefinedTerm": [
+          {"@type": "DefinedTerm", "name": "niconico", "description": "Japanese live-comment video platform; primary data source for TAI."},
+          {"@type": "DefinedTerm", "name": "kakolog", "description": "niconico's archived comment log, the actual data TAI ingests."},
+          {"@type": "DefinedTerm", "name": "ratio_vs_prev", "description": "Comment count this episode divided by previous episode."},
+          {"@type": "DefinedTerm", "name": "Rule F", "description": "TAI Anomaly Detection v1: abs(ratio_vs_prev - 1.0) x comments, floor 0.2."},
+          {"@type": "DefinedTerm", "name": "Anomaly of the Week", "description": "The show with the highest Rule F score in a given week's digest."},
+          {"@type": "DefinedTerm", "name": "5-element format", "description": "English / Japanese mirror / nuance notes / risk flags / operator decision — TAI's QA format for verifying English translations against Japanese intent."},
+          {"@type": "DefinedTerm", "name": "cour", "description": "A 12-13 week anime broadcast season (Winter / Spring / Summer / Fall in Japan)."},
+          {"@type": "DefinedTerm", "name": "Hidden Gem", "description": "Reader-tier weekly section: an under-the-radar show with a buy signal in niconico density data."}
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<h1>TAI Methodology: How We Measure Anime Reception in Japan</h1>
+<p class="meta">Tokyo Anime Intel · Last updated 2026-05-10 · v1.0 · <a href="methodology-note.pdf">Download 6-page PDF</a></p>
+
+<h2 id="niconico-density-data">What is niconico density data?</h2>
+<p class="bluf">Niconico density data is per-second comment density on niconico (Japan's primary live-comment video platform) for anime episodes on their Japanese airdate. It captures reception at the moment of viewing, not days-later voting — making it earlier and more granular than MAL, AniList, or AniTrendz scores.</p>
+<p>Niconico (ニコニコ動画) is a Japanese video platform running since 2006 where viewer comments drift across the screen in real time during playback. Unlike Western streaming metrics, niconico density captures the live emotional response of the Japanese audience at the exact second a scene airs. Per-second density correlates with anime reception in a way post-watch voting does not: the audience has no time to be influenced by critics, social media, or Western fan consensus. The signal is raw, immediate, and entirely Japan-side.</p>
+<p>TAI ingests these comment streams via kakolog (niconico's archived comment log), derives per-second density and per-segment topic ratios, and publishes the result in English each Tuesday. No equivalent English-language publication uses this signal at a weekly cadence.</p>
+
+<h2 id="rule-f">How does Tokyo Anime Intel detect anomalies? (Rule F)</h2>
+<p class="bluf">TAI uses Rule F (TAI Anomaly Detection v1): <code>score = abs(ratio_vs_prev − 1.0) × comments</code>, with a 0.2 floor. Multiplicative weighting privileges shows that both move episode-to-episode and are watched at scale. Rule F is a simplification of Kleinberg (2002) burst detection and Moving Z-Score, chosen for cost and explainability.</p>
+<pre><code>Rule F (TAI Anomaly Detection v1)
+
+  score = abs(ratio_vs_prev − 1.0) × comments
+  floor = 0.2  (skip episodes below this threshold)
+
+  where:
+    ratio_vs_prev = comments_this_episode / comments_prev_episode
+    comments      = raw kakolog comment count for the episode airdate
+</code></pre>
+<p>The formula is a product, not a sum. Pure ratio over-rewards low-volume noise; pure comment-count rewards consistent shows that don't move. The product is the signal: a show that <em>both</em> moved week-over-week <em>and</em> moves at scale. The 0.2 floor discards sub-noise signals that aren't actionable. TAI does not claim Rule F is an academic contribution — it is an operationally useful simplification chosen for weekly tractability and plain-language explainability.</p>
+<p>Intellectual lineage: Kleinberg (2002), "Bursty and hierarchical structure in streams" (canonical burst-detection reference) + Moving Z-Score (rolling mean + stdev anomaly metric). Rule F is a lower-cost, one-prior-episode approximation of the Z-Score concept.</p>
+<p><a href="methodology-note.pdf">Full 6-page methodology PDF</a> includes a worked example where Rule F passed on a Western-popular show despite high MAL membership — the counter-intuitive proof that the formula is working as designed.</p>
+
+<h2 id="five-element-qa">How does TAI verify English translations? (5-element QA)</h2>
+<p class="bluf">Every public English piece passes through 5-element QA before publication: English / 日本語ミラー / ニュアンス / 懸念 / 判断 ✅. The Japanese mirror exists because the operator is JP-native and cannot QA English nuance directly. Reader-tier subscribers see one section per week in this format and can flag drift — making translation verification a public contract, not just an internal tool.</p>
+<p>The risk with AI-assisted English drafting isn't grammar — it's tone, register, and inference creep. The English might say something subtly stronger or more confident than the Japanese intent. The 5-element format catches this: the Japanese mirror is the ground truth, the 懸念 row flags specific drift risks, and the 判断 row is the operator's explicit accept/edit decision before publication. No section ships with a ✏️ unresolved.</p>
+<p>Reader-tier subscribers see at least one section per issue formatted this way, rotating across Anomaly / Hidden Gem / Genre Pulse / Top 5 over a quarter. Every Reader-tier subscriber is, structurally, an auditor of the translation pipeline.</p>
+
+<h2 id="fact-checker">How does TAI prevent AI hallucination? (3-layer fact-checker)</h2>
+<p class="bluf">A 3-layer pipeline: Layer 1 verifies numerical claims against source data. Layer 2 verifies analog (contextual) claims against derived structures. Layer 3 rewrites unverifiable claims in generic terms before publication. Every issue passes through all three before shipping.</p>
+<p><strong>Layer 1 — Numerical verification.</strong> Every number in a draft (episode counts, ratios, percentages, comment totals) is cross-checked against the kakolog-derived metrics file for that issue. Mismatches insert a <code>[UNVERIFIED: number]</code> marker. The draft does not ship until Layer 1 returns clean.</p>
+<p><strong>Layer 2 — Analog / contextual verification.</strong> Claims that don't reduce to a single number ("topic ratio shifted toward production," "comparable to Spring 2025 movement") are verified against derived structures in the results archive. Failures insert a <code>[UNVERIFIED: analog]</code> marker.</p>
+<p><strong>Layer 3 — Generic rewriting.</strong> Claims Layer 1 and 2 cannot verify (typically: editorial inferences, audience-state reads) are rewritten in generic, defensible language. Verified content stays verbatim. Example:</p>
+<blockquote>
+  <p><strong>Layer 3 input (rejected):</strong> "Episode 5 confirmed the show is the season's must-watch."</p>
+  <p><strong>Layer 3 output (shipped):</strong> "Episode 5 produced the highest single-episode Rule F score of the cour to date (3,444; week median 590)."</p>
+</blockquote>
+
+<h2 id="legal">Is niconico kakolog data legal to use?</h2>
+<p class="bluf">Yes. Article 30-4 of Japan's Copyright Act (2018 amendment) permits non-enjoyment-purpose data analysis on copyrighted material within necessary scope. TAI retains no user IDs (aggregate-only output places handling outside APPI scope), and academic precedent exists via the Dwango × NII research dataset of ~20M video metadata + ~4.1B comments.</p>
+<p>TAI's framing: compliant with Article 30-4 non-enjoyment exception, no PII retained. This is not "explicit permission from niconico" — it's the same legal basis Japanese academic researchers use for corpus analysis. The pipeline ingests comment streams, derives counts and ratios, and discards raw text after aggregation. No individual comment, user ID, or timestamp is retained in output files.</p>
+
+<h2 id="competitors">How is TAI different from Anime by the Numbers, AniTrendz, and MyAnimeList?</h2>
+<p class="bluf">Different data origin, different cadence, different methodology disclosure. ABN aggregates Western industry economics with opaque sources (~1-2 posts/month). AniTrendz publishes polling rules but no formula. MAL uses Bayesian-weighted voting. TAI publishes per-episode JP niconico density with a fully disclosed formula (Rule F), fact-checker pipeline, and QA format.</p>
+
+<table>
+  <tr><th>Source</th><th>Data origin</th><th>Methodology disclosure</th><th>Cadence</th></tr>
+  <tr><td>Anime by the Numbers</td><td>Western industry / streaming</td><td>Opaque (no published formula)</td><td>~1–2 long-form posts/month</td></tr>
+  <tr><td>AniTrendz</td><td>Western viewer polls</td><td>Partial (rules public, formula not)</td><td>Weekly polls</td></tr>
+  <tr><td>MyAnimeList</td><td>Western user voting</td><td>Partial (Bayesian formula referenced, constants hidden)</td><td>Continuous</td></tr>
+  <tr><td><strong>Tokyo Anime Intel</strong></td><td><strong>JP-side niconico density (kakolog)</strong></td><td><strong>Full (Rule F + 3-layer fact-checker + 5-element QA)</strong></td><td><strong>Weekly Tuesday digest</strong></td></tr>
+</table>
+
+<h2 id="faq">FAQ</h2>
+
+<h3>Is niconico kakolog data legal to use?</h3>
+<p>Yes. Article 30-4 of Japan's Copyright Act (2018) permits non-enjoyment-purpose data analysis. TAI retains no user IDs (APPI compliance via aggregation-only output). Dwango × NII academic dataset is precedent.</p>
+
+<h3>What is Rule F?</h3>
+<p>TAI's anomaly detection formula. <code>score = abs(ratio_vs_prev − 1.0) × comments</code>, floor 0.2. A simplification of Kleinberg (2002) burst detection and Moving Z-Score, chosen for explainability and weekly tractability.</p>
+
+<h3>Does TAI use AI?</h3>
+<p>Yes, task-scoped. Data extraction is deterministic Python (no AI). Prose is drafted by Claude Opus. Every English claim passes 5-element QA before publication. Methodology and accountability are human-authored.</p>
+
+<h3>How is TAI different from Anime by the Numbers?</h3>
+<p>Different content shape and data origin. ABN covers North American industry economics (long-form, monthly). TAI covers per-episode JP niconico density (digest, weekly). Both have valid roles; many serious fans subscribe to both.</p>
+
+<h3>What is niconico density data?</h3>
+<p>Per-second comment density on niconico for anime episodes on their JP airdate. Captures reception at the moment of viewing, not days-later voting.</p>
+
+<h3>How does TAI prevent AI hallucination?</h3>
+<p>3-layer fact-checker. Numerical (literal value match) → Analog (structural match) → Generic rewrite (fallback for unverifiable claims). Every issue passes all three before publication.</p>
+
+<h3>How does TAI verify English translations?</h3>
+<p>5-element QA: English / 日本語ミラー / ニュアンス / 懸念 / 判断 ✅. JP mirror exists because the operator is JP-native and cannot QA English nuance directly. Reader-tier subscribers can flag translation drift in published issues.</p>
+
+<h2 id="glossary">Glossary</h2>
+<dl>
+  <dt>niconico</dt><dd>Japanese live-comment video platform; primary data source for TAI.</dd>
+  <dt>kakolog (過去ログ)</dt><dd>niconico's archived comment log; the data TAI ingests via public API.</dd>
+  <dt>ratio_vs_prev</dt><dd>Comment count this episode divided by previous episode. Core input to Rule F.</dd>
+  <dt>Rule F (TAI Anomaly Detection v1)</dt><dd><code>abs(ratio_vs_prev − 1.0) × comments</code>, floor 0.2. TAI's published anomaly detection formula.</dd>
+  <dt>Anomaly of the Week</dt><dd>The show with the highest Rule F score in a given week's digest — the lead story in each Tuesday issue.</dd>
+  <dt>5-element format</dt><dd>English / 日本語ミラー / ニュアンス / 懸念 / 判断 — TAI's QA format for verifying English against Japanese intent before publication.</dd>
+  <dt>3-layer fact-checker</dt><dd>TAI's numerical → analog → generic-rewrite pipeline that all drafts pass before shipping.</dd>
+  <dt>cour</dt><dd>A 12–13 week anime broadcast season (Winter / Spring / Summer / Fall in Japan).</dd>
+  <dt>Hidden Gem</dt><dd>Reader-tier weekly section: an under-the-radar show with a buy signal in niconico density data, published every Thursday.</dd>
+  <dt>弾幕 (danmaku)</dt><dd>Lit. "bullet curtain." The style of scrolling comment overlay on niconico; high danmaku density signals high engagement.</dd>
+  <dt>草 (kusa)</dt><dd>Japanese internet slang for laughter (lit. "grass," shorthand for "www" = Japanese equivalent of "lol"). High 草 density indicates comedic or ironic reception.</dd>
+</dl>
+
+<h2 id="about">About the analyst</h2>
+<p><strong>Tokyo Anime Intel</strong> is an English-language analytics newsletter publishing a weekly Tuesday digest of anime reception in Japan, powered by per-episode niconico density data. The operator is Tokyo-based, JP-native, and runs the publication solo. The methodology, editorial judgment, and accountability are human-authored.</p>
+<p>Connect:
+  <a href="https://x.com/TokyoAnimeIntel">X / Twitter</a> ·
+  <a href="https://bsky.app/profile/tokyoanimeintel.bsky.social">Bluesky</a> ·
+  <a href="https://tokyoanimeintel.substack.com/">Substack</a> ·
+  <a href="https://tokyo-anime-intel.beehiiv.com/">Beehiiv (newsletter)</a> ·
+  <a href="https://tokyoanimeintel.gumroad.com/">Gumroad (Cool PDF reports)</a>
+</p>
+
+<!-- 5-element QA: pending operator pass (Task 8) -->
+</body>
+</html>
